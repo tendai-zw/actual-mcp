@@ -14,13 +14,20 @@ export interface Transaction {
   account: string;
   date: string;
   amount: number;
+  is_parent?: boolean;
+  is_child?: boolean;
+  parent_id?: string;
   payee?: string | null;
   payee_name?: string;
   category?: string;
   category_name?: string;
   notes?: string;
+  starting_balance_flag?: boolean;
   transfer_id?: string;
+  tombstone?: boolean;
+  subtransactions?: Transaction[];
   cleared?: boolean;
+  reconciled?: boolean;
 }
 
 export interface Category {

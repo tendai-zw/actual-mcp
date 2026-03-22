@@ -8,11 +8,26 @@ import {
   APICategoryEntity,
   APICategoryGroupEntity,
   APIPayeeEntity,
+  APIScheduleEntity,
 } from '@actual-app/api/@types/loot-core/src/server/api-models.js';
 import { RuleEntity, TransactionEntity } from '@actual-app/api/@types/loot-core/src/types/models/index.js';
 import { ImportTransactionEntity } from '@actual-app/api/@types/loot-core/src/types/models/import-transaction.js';
 
 const DEFAULT_DATA_DIR: string = path.resolve(os.homedir() || '.', '.actual');
+
+export interface BudgetMonthResponse {
+  month: string;
+  incomeAvailable: number;
+  lastMonthOverspent: number;
+  forNextMonth: number;
+  totalBudgeted: number;
+  toBudget: number;
+  fromLastMonth: number;
+  totalIncome: number;
+  totalSpent: number;
+  totalBalance: number;
+  categoryGroups: Record<string, unknown>[];
+}
 
 // API initialization state
 let initialized = false;
@@ -124,6 +139,11 @@ export async function getPayees(): Promise<APIPayeeEntity[]> {
   return api.getPayees();
 }
 
+export async function getSchedules(): Promise<APIScheduleEntity[]> {
+  await initActualApi();
+  return api.getSchedules();
+}
+
 /**
  * Get transactions for a specific account and date range (ensures API is initialized)
  */
@@ -132,12 +152,88 @@ export async function getTransactions(accountId: string, start: string, end: str
   return api.getTransactions(accountId, start, end);
 }
 
+export async function getTransactionById(id: string): Promise<TransactionEntity | null> {
+  await initActualApi();
+  const query = api.q('transactions').filter({ id }).select(['*']).options({ splits: 'grouped' });
+  const result = (await api.aqlQuery(query)) as { data?: TransactionEntity[] };
+  return result?.data?.[0] ?? null;
+}
+
+export async function getBudgetMonth(month: string): Promise<BudgetMonthResponse> {
+  await initActualApi();
+  return api.getBudgetMonth(month);
+}
+
+export async function setBudgetAmount(month: string, categoryId: string, amount: number): Promise<unknown> {
+  await initActualApi();
+  return api.setBudgetAmount(month, categoryId, amount);
+}
+
+export async function setBudgetCarryover(month: string, categoryId: string, flag: boolean): Promise<unknown> {
+  await initActualApi();
+  return api.setBudgetCarryover(month, categoryId, flag);
+}
+
 /**
  * Get all rules (ensures API is initialized)
  */
 export async function getRules(): Promise<RuleEntity[]> {
   await initActualApi();
   return api.getRules();
+}
+
+export async function getTags(): Promise<unknown[]> {
+  await initActualApi();
+  return (api as { internal: { send: (name: string, payload?: unknown) => Promise<unknown[]> } }).internal.send('tags-get');
+}
+
+export async function createTag(tag: {
+  tag: string;
+  color?: string | null;
+  description?: string | null;
+}): Promise<unknown> {
+  await initActualApi();
+  return (
+    api as { internal: { send: (name: string, payload?: unknown) => Promise<unknown> } }
+  ).internal.send('tags-create', tag);
+}
+
+export async function updateTag(tag: {
+  id: string;
+  tag: string;
+  color?: string | null;
+  description?: string | null;
+}): Promise<unknown> {
+  await initActualApi();
+  return (
+    api as { internal: { send: (name: string, payload?: unknown) => Promise<unknown> } }
+  ).internal.send('tags-update', tag);
+}
+
+export async function deleteTag(tag: {
+  id: string;
+  tag: string;
+  color?: string | null;
+  description?: string | null;
+}): Promise<unknown> {
+  await initActualApi();
+  return (
+    api as { internal: { send: (name: string, payload?: unknown) => Promise<unknown> } }
+  ).internal.send('tags-delete', tag);
+}
+
+export async function deleteAllTags(ids: string[]): Promise<unknown> {
+  await initActualApi();
+  return (
+    api as { internal: { send: (name: string, payload?: unknown) => Promise<unknown> } }
+  ).internal.send('tags-delete-all', ids);
+}
+
+export async function findTags(): Promise<unknown[]> {
+  await initActualApi();
+  return (api as { internal: { send: (name: string, payload?: unknown) => Promise<unknown[]> } }).internal.send(
+    'tags-find'
+  );
 }
 
 // ----------------------------

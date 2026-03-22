@@ -16,7 +16,16 @@ import * as getGroupedCategories from './categories/get-grouped-categories/index
 import * as updateCategoryGroup from './categories/update-category-group/index.js';
 import * as updateCategory from './categories/update-category/index.js';
 import * as getAccounts from './get-accounts/index.js';
+import * as getCashflowSummary from './get-cashflow-summary/index.js';
+import * as getCategoryBudget from './get-category-budget/index.js';
+import * as getCategoryCarryover from './get-category-carryover/index.js';
+import * as getLargeTransactions from './get-large-transactions/index.js';
+import * as getOverspentCategories from './get-overspent-categories/index.js';
+import * as getRecurringTransactions from './get-recurring-transactions/index.js';
 import * as getTransactions from './get-transactions/index.js';
+import * as getTransfers from './get-transfers/index.js';
+import * as getUncategorizedTransactions from './get-uncategorized-transactions/index.js';
+import * as getUnreconciledTransactions from './get-unreconciled-transactions/index.js';
 import * as monthlySummary from './monthly-summary/index.js';
 import * as createPayee from './payees/create-payee/index.js';
 import * as deletePayee from './payees/delete-payee/index.js';
@@ -31,7 +40,17 @@ import * as deleteTransaction from './delete-transaction/index.js';
 import * as updateTransaction from './update-transaction/index.js';
 import * as createTransaction from './create-transaction/index.js';
 import * as importTransactions from './import-transactions/index.js';
+import * as replaceWithSplit from './replace-with-split/index.js';
 import * as runBankSync from './run-bank-sync/index.js';
+import * as setBudgetAmount from './set-budget-amount/index.js';
+import * as setBudgetAmounts from './set-budget-amounts/index.js';
+import * as setBudgetCarryover from './set-budget-carryover/index.js';
+import * as createTag from './tags/create-tag/index.js';
+import * as deleteAllTags from './tags/delete-all-tags/index.js';
+import * as deleteTag from './tags/delete-tag/index.js';
+import * as findTags from './tags/find-tags/index.js';
+import * as getTags from './tags/get-tags/index.js';
+import * as updateTag from './tags/update-tag/index.js';
 
 const readTools = [
   getTransactions,
@@ -39,9 +58,19 @@ const readTools = [
   monthlySummary,
   balanceHistory,
   getAccounts,
+  getCashflowSummary,
+  getCategoryBudget,
+  getCategoryCarryover,
   getGroupedCategories,
+  getLargeTransactions,
+  getOverspentCategories,
   getPayees,
+  getRecurringTransactions,
   getRules,
+  getTags,
+  getTransfers,
+  getUncategorizedTransactions,
+  getUnreconciledTransactions,
 ];
 
 const writeTools = [
@@ -61,7 +90,16 @@ const writeTools = [
   deleteTransaction,
   createTransaction,
   importTransactions,
+  replaceWithSplit,
   runBankSync,
+  setBudgetAmount,
+  setBudgetAmounts,
+  setBudgetCarryover,
+  createTag,
+  updateTag,
+  deleteTag,
+  deleteAllTags,
+  findTags,
 ];
 
 export const setupTools = (server: Server, enableWrite: boolean): void => {

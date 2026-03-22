@@ -25,6 +25,87 @@ export const GetTransactionsArgsSchema = z.object({
 
 export type GetTransactionsArgs = z.infer<typeof GetTransactionsArgsSchema>;
 
+export const GetUncategorizedTransactionsArgsSchema = z.object({
+  accountId: z.string(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  limit: z.number().optional(),
+});
+
+export type GetUncategorizedTransactionsArgs = z.infer<typeof GetUncategorizedTransactionsArgsSchema>;
+
+export const GetUnreconciledTransactionsArgsSchema = z.object({
+  accountId: z.string(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  limit: z.number().optional(),
+});
+
+export type GetUnreconciledTransactionsArgs = z.infer<typeof GetUnreconciledTransactionsArgsSchema>;
+
+export const GetLargeTransactionsArgsSchema = z.object({
+  accountId: z.string(),
+  minAmount: z.number().min(0),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  limit: z.number().optional(),
+});
+
+export type GetLargeTransactionsArgs = z.infer<typeof GetLargeTransactionsArgsSchema>;
+
+export const GetTransfersArgsSchema = z.object({
+  accountId: z.string(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  limit: z.number().optional(),
+});
+
+export type GetTransfersArgs = z.infer<typeof GetTransfersArgsSchema>;
+
+export const GetRecurringTransactionsArgsSchema = z.object({
+  accountId: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  includeCompleted: z.boolean().optional(),
+  limit: z.number().optional(),
+});
+
+export type GetRecurringTransactionsArgs = z.infer<typeof GetRecurringTransactionsArgsSchema>;
+
+export const GetCategoryBudgetArgsSchema = z.object({
+  month: z.string(),
+  categoryId: z.string().optional(),
+  groupId: z.string().optional(),
+  includeIncome: z.boolean().optional(),
+});
+
+export type GetCategoryBudgetArgs = z.infer<typeof GetCategoryBudgetArgsSchema>;
+
+export const GetOverspentCategoriesArgsSchema = z.object({
+  month: z.string(),
+  minOverspent: z.number().min(0).optional(),
+  groupId: z.string().optional(),
+});
+
+export type GetOverspentCategoriesArgs = z.infer<typeof GetOverspentCategoriesArgsSchema>;
+
+export const GetCashflowSummaryArgsSchema = z.object({
+  accountId: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+});
+
+export type GetCashflowSummaryArgs = z.infer<typeof GetCashflowSummaryArgsSchema>;
+
+export const GetCategoryCarryoverArgsSchema = z.object({
+  month: z.string(),
+  minCarryover: z.number().min(0).optional(),
+  groupId: z.string().optional(),
+  includeZero: z.boolean().optional(),
+});
+
+export type GetCategoryCarryoverArgs = z.infer<typeof GetCategoryCarryoverArgsSchema>;
+
 export const SpendingByCategoryArgsSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
@@ -260,6 +341,39 @@ export const ImportTransactionsArgsSchema = z.object({
 });
 
 export type ImportTransactionsArgs = z.infer<typeof ImportTransactionsArgsSchema>;
+
+export const CreateTagArgsSchema = z.object({
+  tag: z.string().min(1).describe('Tag name without # prefix (e.g., rewe, banana, milk).'),
+  color: z.string().optional().describe('Optional color for tag styling.'),
+  description: z.string().optional().describe('Optional description for the tag.'),
+});
+
+export type CreateTagArgs = z.infer<typeof CreateTagArgsSchema>;
+
+export const UpdateTagArgsSchema = z
+  .object({
+    id: z.string().min(1).describe('Tag ID to update.'),
+    tag: z.string().min(1).optional().describe('New tag name without # prefix.'),
+    color: z.string().nullable().optional().describe('New color for tag styling, or null to clear.'),
+    description: z.string().nullable().optional().describe('New description, or null to clear.'),
+  })
+  .refine((value) => value.tag !== undefined || value.color !== undefined || value.description !== undefined, {
+    message: 'At least one field must be provided to update (tag, color, description).',
+  });
+
+export type UpdateTagArgs = z.infer<typeof UpdateTagArgsSchema>;
+
+export const DeleteTagArgsSchema = z.object({
+  id: z.string().min(1).describe('Tag ID to delete.'),
+});
+
+export type DeleteTagArgs = z.infer<typeof DeleteTagArgsSchema>;
+
+export const DeleteAllTagsArgsSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1).describe('List of tag IDs to delete in bulk.'),
+});
+
+export type DeleteAllTagsArgs = z.infer<typeof DeleteAllTagsArgsSchema>;
 
 // Additional types used in implementation
 export interface CategoryGroupInfo {
